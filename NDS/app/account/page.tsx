@@ -68,6 +68,13 @@ export default function AccountProfilePage() {
   const { items: wishlistItems } = useWishlist();
   const router = useRouter();
 
+  // Auth guard: redirect unauthenticated visitors to login
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/login?redirect=/account");
+    }
+  }, [loading, user, router]);
+
   const [ordersCount, setOrdersCount] = useState<number>(0);
   const [userOrders, setUserOrders] = useState<any[]>([]);
   const [activeModal, setActiveModal] = useState<

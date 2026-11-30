@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 
 export async function POST(request: Request) {
+  // Rate-limit to prevent bulk email enumeration (5 req/min per IP)
+  const clientIp = getClientIp(request);
+  const rateLimit = checkRateLimit(`check-account:${clientIp}`, 5, 60);
+  if (!rateLimit.allowed) {
+    // Return same shape as "not found" to avoid revealing rate-limit hit
+    return NextResponse.json({ exists: false });
+  }
+
   try {
     const body = await request.json().catch(() => ({}));
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
