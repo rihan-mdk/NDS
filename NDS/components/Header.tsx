@@ -1,18 +1,33 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
-import { Search, Heart, ShoppingBag, User as UserIcon } from "lucide-react";
+import { useLiveCategories } from "@/lib/categories-store";
+import { Search, Heart, ShoppingBag, User as UserIcon, ArrowRight } from "lucide-react";
 
 export function Header() {
   const pathname = usePathname();
   const { user, isAdmin } = useAuth();
   const { totalItems } = useCart();
   const { items: wishlistItems } = useWishlist();
+  const { clothing, accessories } = useLiveCategories();
+  const [openMenu, setOpenMenu] = useState<"categories" | "accessories" | null>(null);
+
+  useEffect(() => {
+    setOpenMenu(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMenu(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const isActive = (path: string) => {
     if (path === "/" || path === "/home") {
@@ -65,18 +80,101 @@ export function Header() {
         <nav className="hidden lg:flex items-center justify-center space-x-10">
           {navLinks.map((link) => {
             const active = isActive(link.href);
+            const menuKey =
+              link.href === "/categories"
+                ? "categories"
+                : link.href === "/accessories"
+                ? "accessories"
+                : null;
+
+            if (!menuKey) {
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`text-[11px] tracking-[0.22em] uppercase transition-colors relative py-1 ${
+                    active
+                      ? "text-[#191919] font-medium after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-[#191919]"
+                      : "text-[#77716D] hover:text-[#191919] font-normal"
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              );
+            }
+
+            const dropdownItems = menuKey === "categories" ? clothing : accessories;
+            const isOpen = openMenu === menuKey;
+
             return (
-              <Link
+              <div
                 key={link.name}
-                href={link.href}
-                className={`text-[11px] tracking-[0.22em] uppercase transition-colors relative py-1 ${
-                  active
-                    ? "text-[#191919] font-medium after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-[#191919]"
-                    : "text-[#77716D] hover:text-[#191919] font-normal"
-                }`}
+                className="relative flex items-center"
+                onMouseEnter={() => setOpenMenu(menuKey)}
+                onMouseLeave={() => setOpenMenu(null)}
               >
-                {link.name}
-              </Link>
+                <Link
+                  href={link.href}
+                  onFocus={() => setOpenMenu(menuKey)}
+                  onClick={() => setOpenMenu(null)}
+                  className={`text-[11px] tracking-[0.22em] uppercase transition-colors relative py-1 ${
+                    active
+                      ? "text-[#191919] font-medium after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-[#191919]"
+                      : "text-[#77716D] hover:text-[#191919] font-normal"
+                  }`}
+                >
+                  {link.name}
+                </Link>
+
+                {isOpen && dropdownItems.length > 0 && (
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50">
+                    <div
+                      className={`bg-[#FDFBF8] border border-[#EAE5DF] shadow-[0_12px_32px_rgba(25,25,25,0.08)] p-4 ${
+                        menuKey === "categories" ? "w-[340px]" : "w-[230px]"
+                      }`}
+                    >
+                      <span className="block text-[9px] uppercase tracking-[0.22em] text-[#7B5644] font-semibold mb-2.5 pb-2 border-b border-[#EAE5DF]">
+                        {menuKey === "categories" ? "ATELIER CATEGORIES" : "JEWELS & ACCENTS"}
+                      </span>
+
+                      <div
+                        className={
+                          menuKey === "categories"
+                            ? "grid grid-cols-2 gap-x-4 gap-y-1.5"
+                            : "flex flex-col gap-1.5"
+                        }
+                      >
+                        {dropdownItems.map((cat) => (
+                          <Link
+                            key={cat.id || cat.slug}
+                            href={`${link.href}/${cat.slug}`}
+                            onClick={() => setOpenMenu(null)}
+                            className="group/item flex items-center justify-between py-1 text-[11px] uppercase tracking-[0.12em] text-[#191919] hover:text-[#7B5644] transition-colors"
+                          >
+                            <span className="truncate">{cat.name}</span>
+                            <ArrowRight className="w-3 h-3 opacity-0 -translate-x-1 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all text-[#7B5644] flex-shrink-0" />
+                          </Link>
+                        ))}
+                      </div>
+
+                      <div className="mt-3 pt-2.5 border-t border-[#EAE5DF]">
+                        <Link
+                          href={link.href}
+                          onClick={() => setOpenMenu(null)}
+                          className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#77716D] hover:text-[#191919] font-medium transition-colors"
+                        >
+                          <span>
+                            {menuKey === "categories"
+                              ? "View All Categories"
+                              : "View All Accessories"}
+                          </span>
+                          <ArrowRight className="w-3 h-3" />
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             );
           })}
         </nav>

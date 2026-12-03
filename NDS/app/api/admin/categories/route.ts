@@ -102,7 +102,7 @@ export async function GET() {
 
       if (prods) {
         prods.forEach((p) => {
-          if (p.category) {
+          if (p.category && p.category !== "uncategorized") {
             productCounts[p.category] = (productCounts[p.category] || 0) + 1;
           }
         });
@@ -358,23 +358,83 @@ export async function DELETE(request: NextRequest) {
     }
 
     const supabase = getSupabaseAdmin();
+    let targetSlug = slug;
+
     if (supabase) {
+      // Resolve slug from category record if only id was provided
+      if (!targetSlug && id) {
+        const { data: catRow } = await supabase
+          .from("products")
+          .select("slug")
+          .eq("id", id)
+          .eq("category", "__category__")
+          .maybeSingle();
+        if (catRow?.slug) {
+          targetSlug = catRow.slug;
+        }
+      }
+
       if (id) {
         await supabase.from("products").delete().eq("id", id).eq("category", "__category__");
       }
-      if (slug) {
-        await supabase.from("products").delete().eq("slug", slug).eq("category", "__category__");
+      if (targetSlug) {
+        await supabase.from("products").delete().eq("slug", targetSlug).eq("category", "__category__");
+
+        // Reassign any products in this category to 'uncategorized' in the database
+        // so they remain in the catalog without auto-synthesizing the deleted category
+        const { error: prodUpdateError } = await supabase
+          .from("products")
+          .update({
+            category: "uncategorized",
+            category_label: "Uncategorized",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("category", targetSlug);
+
+        if (prodUpdateError) {
+          console.error("Error reassigning products on category delete:", prodUpdateError);
+          return NextResponse.json(
+            { error: "Failed to update products belonging to this category" },
+            { status: 500 }
+          );
+        }
       }
     }
 
     // Remove from local file
     let fileCategories = readCustomCategoriesFromFile();
     fileCategories = fileCategories.filter(
-      (c) => (id ? c.id !== id : true) && (slug ? c.slug !== slug : true)
+      (c) => (id ? c.id !== id : true) && (targetSlug ? c.slug !== targetSlug : true)
     );
     writeCustomCategoriesToFile(fileCategories);
 
-    return NextResponse.json({ success: true, deleted: id || slug });
+    // Also update local custom-products.json fallback if present
+    if (targetSlug) {
+      const productsFilePath = path.join(DATA_DIR, "custom-products.json");
+      if (fs.existsSync(productsFilePath)) {
+        try {
+          const rawProds = fs.readFileSync(productsFilePath, "utf-8");
+          const parsedProds = JSON.parse(rawProds || "[]");
+          if (Array.isArray(parsedProds)) {
+            let changed = false;
+            const updatedProds = parsedProds.map((p) => {
+              if (p.category === targetSlug) {
+                changed = true;
+                return { ...p, category: "uncategorized", categoryLabel: "Uncategorized" };
+              }
+              return p;
+            });
+            if (changed) {
+              fs.writeFileSync(productsFilePath, JSON.stringify(updatedProds, null, 2), "utf-8");
+            }
+          }
+        } catch (e) {
+          console.warn("Could not update local custom-products.json on category delete:", e);
+        }
+      }
+    }
+
+    return NextResponse.json({ success: true, deleted: id || targetSlug });
   } catch (error) {
     console.error("DELETE /api/admin/categories error:", error);
     return NextResponse.json({ error: "Failed to delete category" }, { status: 500 });

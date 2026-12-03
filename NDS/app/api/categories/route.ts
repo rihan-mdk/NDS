@@ -67,7 +67,7 @@ export async function GET() {
 
       if (prods) {
         prods.forEach((p) => {
-          if (p.category) {
+          if (p.category && p.category !== "uncategorized") {
             productCounts[p.category] = (productCounts[p.category] || 0) + 1;
             if (!discoveredFromProducts[p.category]) {
               const isAcc = Boolean(p.is_accessory) || p.category_label === "accessory" || ["bracelets", "clutches", "rings", "necklace"].includes(p.category);

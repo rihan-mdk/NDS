@@ -29,7 +29,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="font-sans text-xs sm:text-sm text-[#77716D]">
-            Last Updated: 22 November 2026
+            Last Updated: 3 December 2026
           </p>
         </div>
       </section>
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
         {/* Intro Box */}
         <div className="p-6 bg-[#F5F3F0] border border-[#EAE5DF] mb-12">
           <p className="font-sans text-xs sm:text-sm text-[#191919] leading-relaxed">
-            At <strong>Neel&apos;s Designer Studio</strong>, we respect your privacy and are committed to handling your personal information responsibly. This Privacy Policy explains what information we collect, how we use it, and the choices available to you when you interact with our website and services.
+            At <strong>Neel&apos;s Designer Studio</strong>, we respect your privacy and are committed to handling your personal information responsibly in accordance with applicable data protection laws, including India&apos;s Digital Personal Data Protection (DPDP) Act. This Privacy Policy explains what information we collect, why we collect it, how we use it, and the choices available to you when you interact with our website and services.
           </p>
         </div>
 
@@ -67,6 +67,7 @@ export default function PrivacyPage() {
                       <li>Mobile number</li>
                       <li>Email address</li>
                       <li>Billing and delivery address</li>
+                      <li>Tailored garment measurements (only if saved by you in your account)</li>
                     </ul>
                   </div>
 
@@ -114,10 +115,13 @@ export default function PrivacyPage() {
               <span className="font-serif text-xl sm:text-2xl text-[#7B5644] font-medium">2.</span>
               <div className="flex-1">
                 <h2 className="font-serif text-xl sm:text-2xl text-[#191919] mb-4 font-normal">
-                  How We Use Your Information
+                  Why We Collect &amp; How We Use Your Information
                 </h2>
                 <p className="font-sans text-xs sm:text-sm text-[#77716D] leading-relaxed mb-3">
-                  We use collected information for legitimate business purposes, including:
+                  <strong className="text-[#191919]">Why We Collect It:</strong> We collect only the personal data strictly necessary to fulfill your bespoke and ready-to-wear orders, deliver your garments, provide customer support, maintain your optional patron account, and meet statutory accounting or legal obligations.
+                </p>
+                <p className="font-sans text-xs sm:text-sm text-[#77716D] leading-relaxed mb-3">
+                  <strong className="text-[#191919]">How We Use It:</strong> Your collected information is used solely for the following specified purposes:
                 </p>
                 <ul className="list-disc pl-5 space-y-2 font-sans text-xs sm:text-sm text-[#77716D] leading-relaxed">
                   <li>Processing and managing orders.</li>

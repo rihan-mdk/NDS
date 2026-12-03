@@ -2588,7 +2588,10 @@ export default function AccountProfilePage() {
             <h3 className="font-serif text-2xl text-[#191919] mb-4">Privacy &amp; Data Policy</h3>
             <div className="space-y-3 text-xs text-[#77716D] leading-relaxed">
               <p>
-                <strong>Information We Collect:</strong> To tailor bespoke garments and fulfill couture commissions, Neel&apos;s Designer Studio collects your full name, email address, mobile number, delivery address, city, state, PIN code, tailored measurements, and commission history.
+                <strong>Information We Collect:</strong> We collect only the personal data you provide, including your full name, email address, mobile number, delivery address, city, state, PIN code, optional tailored measurements, and commission history.
+              </p>
+              <p>
+                <strong>Why We Collect &amp; How We Use It:</strong> We collect and use this information strictly to tailor bespoke garments, fulfill and ship your couture commissions, verify direct UPI payments, manage your patron account, and provide order support. We never sell your personal data.
               </p>
               <p>
                 <strong>Payment Security &amp; No-COD Policy:</strong> We process orders via direct UPI transfer (Cash on Delivery is unavailable due to custom bespoke cutting). We never solicit, process, or store credit/debit card numbers or net banking credentials. Orders remain in <em>Payment Pending</em> until verified by our accounts desk.

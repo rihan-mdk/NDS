@@ -225,13 +225,22 @@ export default function AdminCategoriesPage() {
     setIsDeleting(true);
 
     try {
-      // 1. Delete on server
-      await fetch(`/api/admin/categories?id=${encodeURIComponent(categoryToDelete.id)}&slug=${encodeURIComponent(categoryToDelete.slug)}`, {
-        method: "DELETE",
-      });
+      // 1. Delete on server (and reassign any products in DB to 'uncategorized')
+      const res = await fetch(
+        `/api/admin/categories?id=${encodeURIComponent(categoryToDelete.id)}&slug=${encodeURIComponent(categoryToDelete.slug)}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to delete category");
+      }
 
       // 2. Remove from local store
       deleteCategoryFromStorage(categoryToDelete.id);
+      deleteCategoryFromStorage(categoryToDelete.slug);
       await refresh();
       setCategoryToDelete(null);
     } catch (err) {

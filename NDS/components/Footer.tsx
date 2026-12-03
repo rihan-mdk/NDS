@@ -288,7 +288,10 @@ export function Footer() {
                 <h3 className="font-serif text-2xl text-[#191919] mb-4">Privacy Policy</h3>
                 <div className="space-y-3 font-sans text-xs text-[#77716D] leading-relaxed">
                   <p>
-                    Neel&apos;s Designer Studio respects your personal privacy. We do not sell personal information and collect only information required to fulfill orders, support customer inquiries, and comply with legal obligations.
+                    <strong className="text-[#191919]">What We Collect:</strong> We collect only essential details you provide—such as your name, email address, phone number, delivery address, optional saved measurements, and order/UPI transaction references.
+                  </p>
+                  <p>
+                    <strong className="text-[#191919]">Why We Collect &amp; How We Use It:</strong> We collect and use this data strictly to tailor and fulfill your orders, verify direct UPI payments, arrange DTDC shipping, respond to customer inquiries, and comply with legal obligations. We never sell your personal information.
                   </p>
                   <p>
                     We do not collect or store full credit card numbers, CVV codes, UPI PINs, or banking passwords on our website. Payments are completed directly via bank-grade peer-to-merchant UPI transfer protocols (0% intermediary fees).
