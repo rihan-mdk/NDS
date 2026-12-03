@@ -31,7 +31,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://neels-designer-stud
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Neel's Designer Studio | Luxury Fashion Boutique & Imperial Couture",
+    default: "Neel's Designer Studio",
     template: "%s | Neel's Designer Studio",
   },
   description:
