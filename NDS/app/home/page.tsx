@@ -1,4 +1,6 @@
-import HomePage from "../page";
+import { permanentRedirect } from "next/navigation";
 
-export default HomePage;
+export default function HomeRedirectPage() {
+  permanentRedirect("/");
+}
 

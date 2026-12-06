@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   title: "About Us | NEEL'S DESIGNER STUDIO",
   description:
     "Welcome to Neel's Designer Studio — Fashion That Reflects Your Style. Discover our collections in Korean fashion, Pakistani wear, lehengas, gowns, kurtis, and accessories.",
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 export default function AboutPage() {
