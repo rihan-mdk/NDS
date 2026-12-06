@@ -150,21 +150,21 @@ export default function HomePage() {
           animate="visible"
           variants={heroTextContainer}
         >
-          <div className="max-w-[280px] sm:max-w-xl">
-            {/* Eyebrow */}
-            <motion.span
-              className="block font-sans text-[8px] sm:text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.35em] text-[#C9A96E] mb-1 sm:mb-4 font-semibold"
+          <div className="max-w-[320px] sm:max-w-2xl">
+            {/* Brand Title */}
+            <motion.h1
+              className="font-serif text-[1.15rem] sm:text-3xl lg:text-4xl uppercase tracking-[0.14em] sm:tracking-[0.18em] text-[#C9A96E] leading-[1.15] mb-2 sm:mb-4 font-normal"
               variants={heroItem(18, 0.55)}
             >
               NEEL&apos;S DESIGNER STUDIO
-            </motion.span>
-            {/* Heading */}
-            <motion.h1
-              className="font-serif text-[1.45rem] sm:text-5xl lg:text-6xl text-[#FDFBF8] tracking-tight leading-[1.1] mb-1.5 sm:mb-5 font-normal"
+            </motion.h1>
+            {/* Sub-headline */}
+            <motion.p
+              className="font-sans text-[12px] sm:text-base lg:text-lg text-[#FDFBF8] tracking-wide leading-[1.35] mb-2 sm:mb-5 font-light"
               variants={heroItem(22, 0.6)}
             >
               Where every outfit<br />feels extraordinary.
-            </motion.h1>
+            </motion.p>
             {/* Subtext */}
             <motion.p
               className="font-sans text-[11px] sm:text-[15px] text-[#D6D0C8] max-w-[230px] sm:max-w-md mb-3 sm:mb-8 leading-snug font-light"
