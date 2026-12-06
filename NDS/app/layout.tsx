@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { IntroSplash } from "@/components/IntroSplash";
+import { LenisProvider } from "@/components/LenisProvider";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
@@ -197,6 +198,7 @@ export default async function RootLayout({
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
+              <LenisProvider />
               <IntroSplash />
               <Header />
               <main className="flex-1 pt-14 pb-[90px] lg:pb-0">{children}</main>

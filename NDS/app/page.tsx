@@ -160,7 +160,7 @@ export default function HomePage() {
             </motion.h1>
             {/* Sub-headline */}
             <motion.p
-              className="font-sans text-[12px] sm:text-base lg:text-lg text-[#FDFBF8] tracking-wide leading-[1.35] mb-2 sm:mb-5 font-light"
+              className="font-serif italic text-[16px] sm:text-[20px] lg:text-[22px] text-[#FDFBF8] tracking-wide leading-[1.35] mb-2 sm:mb-5 font-normal"
               variants={heroItem(22, 0.6)}
             >
               Where every outfit<br />feels extraordinary.
