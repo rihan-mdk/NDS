@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import crypto from "crypto";
 import { getSupabaseAdmin, getSupabaseServerClient } from "@/lib/supabase/admin";
+import { createClient as createSupabaseServerClient } from "@/lib/supabase/server";
 import { verifyAdminFromCookies } from "@/lib/auth-server";
 import { sanitizeText } from "@/lib/security";
 
@@ -134,10 +135,10 @@ export async function GET(request: Request) {
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(val);
 
     const hasValidUuid = isValidUuid(userId);
-    const targetEmail = (email || authenticatedUserEmail || "").trim().toLowerCase();
+    const targetEmail = (email || authenticatedUserEmail || "").trim().toLowerCase().replace(/["\\,()]/g, "");
 
     if (hasValidUuid && targetEmail) {
-      query = query.or(`user_id.eq.${userId},customer_email.ilike.${targetEmail}`);
+      query = query.or(`user_id.eq.${userId},customer_email.ilike."${targetEmail}"`);
     } else if (hasValidUuid) {
       query = query.eq("user_id", userId);
     } else if (targetEmail) {
@@ -214,10 +215,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const isValidUuid = (val: any): boolean =>
+    const isValidUuid = (val: unknown): boolean =>
       typeof val === "string" &&
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(val);
-    const safeUserId = isValidUuid(userId) ? userId : null;
+
+    // Derive user_id strictly from authenticated session to prevent spoofing another user's ID
+    let safeUserId: string | null = null;
+    try {
+      const authClient = await createSupabaseServerClient();
+      const { data: { user: sessionUser } } = await authClient.auth.getUser();
+      if (sessionUser?.id && isValidUuid(sessionUser.id)) {
+        safeUserId = sessionUser.id;
+      }
+    } catch {
+      safeUserId = null;
+    }
 
     const cleanUtr = utr && typeof utr === "string" ? utr.trim().replace(/[^a-zA-Z0-9]/g, "").slice(0, 30) : null;
     let guestCancellationToken: string | null = null;

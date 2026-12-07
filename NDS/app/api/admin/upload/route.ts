@@ -28,10 +28,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    // Verify it is an image
-    if (!file.type.startsWith("image/")) {
+    const ALLOWED_IMAGE_TYPES = new Set([
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "image/avif",
+    ]);
+    const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+
+    // Verify safe raster image MIME type (blocks SVG XSS and non-image uploads)
+    if (!ALLOWED_IMAGE_TYPES.has(file.type.toLowerCase())) {
       return NextResponse.json(
-        { error: "Only image files (JPEG, PNG, WebP, etc.) are permitted." },
+        { error: "Only raster image files (JPEG, PNG, WebP, GIF, AVIF) are permitted." },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      return NextResponse.json(
+        { error: "Image file size must not exceed 10 MB." },
         { status: 400 }
       );
     }
